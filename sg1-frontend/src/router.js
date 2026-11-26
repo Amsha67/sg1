@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Accueil from './views/Accueil.vue'
 import CreationPerso from './views/CreationPerso.vue'
 import Prologue from './views/Prologue.vue'
+import Monde from './views/Monde.vue'
 
 const routes = [
     {
@@ -20,7 +21,12 @@ const routes = [
         name: 'Prologue',
         component: Prologue
     },
+    {
+        path: '/monde',
+        name: 'Monde',
+        component: Monde
 
+    },
 
 ]
 
