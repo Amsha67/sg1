@@ -11,4 +11,10 @@ class Planete extends Model
 
     // on ne renvoie pas les dates dans le json de l'api
     protected $hidden = ['created_at', 'updated_at'];
+
+    // une planete a plusieurs pnj (1,n)
+    public function pnjs()
+    {
+        return $this->hasMany(Pnj::class);
+    }
 }
