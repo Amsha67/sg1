@@ -32,5 +32,17 @@ function dessiner() {
     ctx.fillRect(perso.position.x, perso.position.y, perso.taille, perso.taille)
 }
 
-onMounted(dessiner)
+function boucle() {
+    // 1) bouger le carré : ajouter 1 à sa position x
+    perso.position.x += 1
+
+    // 2) demander au peintre de peindre
+    dessiner()
+
+    // 3) redemander le tour suivant
+    requestAnimationFrame(boucle)
+}
+
+
+onMounted(boucle)
 </script>
