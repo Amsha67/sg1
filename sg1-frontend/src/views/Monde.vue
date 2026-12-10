@@ -10,7 +10,7 @@
 
 <script setup>
 
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 
 const canva = ref(null)   // relié au canvas du template par ref="canva"
 
@@ -45,28 +45,53 @@ function dessiner() {
     ctx.fillRect(perso.position.x, perso.position.y, perso.taille, perso.taille)
 }
 
-function boucle() {
+let idBoucle = 0   // le numéro du prochain tour prévu
+let dernierTemps = 0   // l'heure du tour précédent
 
-    const vitesse = 3
+function boucle(temps) {
+    // secondes écoulées depuis le tour précédent (/1000 car ms → s)
+    const dt = (temps - dernierTemps) / 1000
+    // on retient l'heure de ce tour pour le tour suivant
+    dernierTemps = temps
+
+
+    const vitesse = 200 // maintenant en pixels PAR SECONDE
     // || veut dire "ou"
-    if (touches.has('z') || touches.has('ArrowUp')) perso.position.y -= vitesse
-    if (touches.has('s') || touches.has('ArrowDown')) perso.position.y += vitesse
-    if (touches.has('q') || touches.has('ArrowLeft')) perso.position.x -= vitesse
-    if (touches.has('d') || touches.has('ArrowRight')) perso.position.x += vitesse
+    if (touches.has('z') || touches.has('ArrowUp')) perso.position.y -= vitesse * dt
+    if (touches.has('s') || touches.has('ArrowDown')) perso.position.y += vitesse * dt
+    if (touches.has('q') || touches.has('ArrowLeft')) perso.position.x -= vitesse * dt
+    if (touches.has('d') || touches.has('ArrowRight')) perso.position.x += vitesse * dt
+    // empêcher de sortir de l'écran
+    const largeur = canva.value.width
+    const hauteur = canva.value.height
 
+    if (perso.position.x < 0) perso.position.x = 0
+    if (perso.position.y < 0) perso.position.y = 0
+    if (perso.position.x > largeur - perso.taille) perso.position.x = largeur - perso.taille
+    if (perso.position.y > hauteur - perso.taille) perso.position.y = hauteur - perso.taille
     // 2) demander au peintre de peindre
     dessiner()
 
     // 3) redemander le tour suivant
-    requestAnimationFrame(boucle)
+    idBoucle = requestAnimationFrame(boucle)
 }
+
 
 
 function demarrer() {
     window.addEventListener('keydown', toucheEnfoncee)
     window.addEventListener('keyup', toucheRelachee)
-    boucle()
+    dernierTemps = performance.now()   // l'heure de départ
+    idBoucle = requestAnimationFrame(boucle)     // remplace boucle()
 }
 
 onMounted(demarrer)
+
+function arreter() {
+    window.removeEventListener('keydown', toucheEnfoncee)
+    window.removeEventListener('keyup', toucheRelachee)
+    cancelAnimationFrame(idBoucle)
+}
+
+onUnmounted(arreter)
 </script>
