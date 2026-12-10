@@ -1,7 +1,7 @@
 <template>
     <div>
-        <h1>Map</h1>
-        <p>Test de déplacement</p>
+        <h1>{{ planete ? planete.nom : 'Chargement…' }}</h1>
+        <p>{{ erreur }}</p>
     </div>
 
     <canvas ref="canva" width="1280" height="720">
@@ -13,10 +13,25 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 
 const canva = ref(null)   // relié au canvas du template par ref="canva"
-
+const URL_PLANETE = '/api/planetes/1'
 const perso = {
     position: { x: 100, y: 100 },
     taille: 32,
+}
+
+const planete = ref(null)   // vide tant que pas chargée
+const erreur = ref('')      // message si ça rate
+
+async function chargerPlanete() {
+    try {
+        const reponse = await fetch(URL_PLANETE)
+        if (!reponse.ok) throw new Error('code ' + reponse.status)
+        planete.value = await reponse.json()
+    } catch (e) {
+
+        console.error(e)
+        erreur.value = 'Impossible de charger la planète'
+    }
 }
 
 // 1) le carnet des touches enfoncées (un Set = une liste sans doublons)
@@ -82,7 +97,10 @@ function demarrer() {
     window.addEventListener('keydown', toucheEnfoncee)
     window.addEventListener('keyup', toucheRelachee)
     dernierTemps = performance.now()   // l'heure de départ
-    idBoucle = requestAnimationFrame(boucle)     // remplace boucle()
+    idBoucle = requestAnimationFrame(boucle)
+    // '/mock/planete.json' si l'API est arrêtée
+
+    chargerPlanete()
 }
 
 onMounted(demarrer)

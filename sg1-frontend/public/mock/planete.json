@@ -1,0 +1,19 @@
+{
+    "id": 1,
+    "nom": "Terra",
+    "description": "La planète des calculs",
+    "pnjs": [
+        {
+            "id": 1,
+            "nom": "Zork",
+            "x": 400,
+            "y": 300
+        },
+        {
+            "id": 2,
+            "nom": "Mila",
+            "x": 900,
+            "y": 500
+        }
+    ]
+}
