@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PlaneteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -13,3 +14,6 @@ Route::get('/test', function () {
         'message' => 'API SMECTA ok',
     ]);
 });
+
+// une planete et ses pnj (sprint 1, back TP2)
+Route::get('/planetes/{planete}', [PlaneteController::class, 'show']);
